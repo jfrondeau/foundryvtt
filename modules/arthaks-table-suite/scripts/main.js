@@ -17,6 +17,7 @@ import { HideHud } from "./features/hide-hud.js";
 import { RollsBar } from "./features/rolls-bar.js";
 import { TokenTeleport } from "./features/teleport.js";
 import { EmanationAnchor } from "./features/emanation-anchor.js";
+import { SharedImageMirror } from "./features/shared-image.js";
 
 Hooks.once("init", () => {
   registerSettings();
@@ -33,6 +34,9 @@ Hooks.once("ready", () => {
   // Ancrage automatique des émanations de sort au token sélectionné (réglage monde) :
   // branche les hooks du cycle d'usage dnd5e, indépendants de l'affichage des barres.
   EmanationAnchor.install();
+  // Image partagée en miroir : branche les hooks de l'ImagePopout. Indépendant des barres,
+  // ne s'active que sur l'écran de table (audience « tv ») quand le réglage monde est actif.
+  SharedImageMirror.install();
   // Plus de réglage « Activer » : HideHud.apply() démarre les barres que l'audience de ce
   // client affiche (et masque le reste de l'interface selon la matrice).
   HideHud.apply();

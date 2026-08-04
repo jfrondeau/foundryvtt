@@ -1247,3 +1247,28 @@ body.ahh-chat-menu-hidden #chat-message {
 .ats-settings-panel input[type="number"] {
   width: 100%;
 }
+
+/* ── Image partagée en miroir (écran de table) ───────────────────────────────── */
+/* Calque plein écran affichant l'image « Afficher aux joueurs » DEUX fois : deux volets
+   CÔTE À CÔTE en pleine hauteur, celui de gauche pivoté à 180° pour les joueurs assis en
+   face. z-index au-dessus des barres (70) et de la scène, sous les notifications Foundry. */
+#ats-shared-image {
+  position: fixed; inset: 0; z-index: 120;
+  display: flex; flex-direction: row;
+  gap: clamp(16px, 3vw, 48px);          /* espace garanti entre les deux volets */
+  padding: 12px;
+  background: #000; cursor: zoom-out;
+}
+#ats-shared-image .ats-si-pane {
+  flex: 1 1 50%; min-width: 0;
+  display: flex; align-items: center; justify-content: center;
+  overflow: hidden;
+}
+/* Volet de gauche : image retournée pour le côté opposé de la table (rotation au centre). */
+#ats-shared-image .ats-si-flip { transform: rotate(180deg); }
+#ats-shared-image .ats-si-pane img,
+#ats-shared-image .ats-si-pane video {
+  max-width: 100%; max-height: 100%;
+  width: auto; height: auto;
+  object-fit: contain;
+}

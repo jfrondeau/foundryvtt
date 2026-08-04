@@ -284,7 +284,6 @@ export class HideConfig extends foundry.applications.api.ApplicationV2 {
     root.appendChild(hint);
 
     root.appendChild(this._buildTvSelector());
-    root.appendChild(this._buildMirrorToggle());
 
     const grid = document.createElement("div");
     grid.className = "ahh-hide-grid";
@@ -351,26 +350,6 @@ export class HideConfig extends foundry.applications.api.ApplicationV2 {
     select.addEventListener("change", () => game.settings.set(MODULE_ID, "tvUser", select.value));
 
     row.append(label, select);
-    return row;
-  }
-
-  /**
-   * Ligne « Mode table (miroir 180°) » : copie retournée des barres au coin opposé, pour les
-   * joueurs assis en face. Ne s'applique QU'À l'écran de table (joueur TV désigné ci-dessus).
-   */
-  _buildMirrorToggle() {
-    const row = document.createElement("label");
-    row.className = "ahh-hide-mirror";
-
-    const cb = document.createElement("input");
-    cb.type = "checkbox";
-    cb.checked = game.settings.get(MODULE_ID, "tableMode") === true;
-    cb.addEventListener("change", () => game.settings.set(MODULE_ID, "tableMode", cb.checked));
-
-    const span = document.createElement("span");
-    span.innerHTML = `<i class="fa-solid fa-arrows-rotate"></i> ${t("ATS.hide.mirror")}`;
-
-    row.append(cb, span);
     return row;
   }
 

@@ -34,6 +34,12 @@
   "ATS.settings.templateButtonSize.hint": "Taille des boutons de la barre de gabarits.",
   "ATS.settings.autoAnchorEmanation.name": "Ancrer les émanations au token",
   "ATS.settings.autoAnchorEmanation.hint": "Quand un sort à cible « émanation » est lancé avec le placement de gabarit prévu, crée une région d'émanation centrée et attachée au token sélectionné (elle le suit et tourne avec lui) au lieu d'un gabarit à glisser-déposer à la main. La case « Placer un gabarit » du sort apparaît alors décochée : l'ancrage la remplace. Ancre = le token sélectionné (à défaut, l'unique token du lanceur).",
+  "ATS.settings.tableMode.name": "Mode table (barres en miroir 180°)",
+  "ATS.settings.tableMode.hint": "Sur l'écran de table (le joueur « TV » désigné dans le panneau de masquage), duplique chaque barre en une copie pivotée à 180° au coin opposé, pour les joueurs assis en face.",
+  "ATS.settings.mirrorSharedImage.name": "Miroiter les images partagées",
+  "ATS.settings.mirrorSharedImage.hint": "Sur l'écran de table, « Afficher aux joueurs » présente l'image en plein écran, affichée deux fois côte à côte : le volet de droite à l'endroit et celui de gauche pivoté à 180°, pour que les joueurs des deux longs côtés de la table puissent la lire. Le côté MJ est ignoré. Cliquer sur l'image la referme ; le MJ peut aussi la fermer à distance en fermant sa propre fenêtre d'image.",
+  "ATS.settings.mirrorSharedImageDuration.name": "Durée d'affichage de l'image (secondes)",
+  "ATS.settings.mirrorSharedImageDuration.hint": "Temps avant que l'image partagée disparaisse automatiquement de l'écran de table. 0 = reste affichée jusqu'à fermeture manuelle (clic) ou distante (le MJ ferme sa fenêtre d'image).",
   "ATS.settings.combatCurrentInline.name": "Courant affiché dans la liste",
   "ATS.settings.combatCurrentInline.hint": "Le combattant à son tour s'agrandit EN PLACE dans la liste, avec les cibles flottantes à sa droite. Désactivé : ancien affichage — portrait du courant et cibles regroupés dans une colonne à droite.",
   "ATS.settings.showImages.name": "Afficher les portraits",
@@ -287,7 +293,6 @@
   "ATS.hide.hint": "Coche ce que tu veux MASQUER, par audience. MJ = ton écran ; TV = l'écran de table (joueur désigné ci-dessous) ; Autres = les autres joueurs. Appliqué en direct.",
   "ATS.hide.tvLabel": "Écran de table (joueur TV)",
   "ATS.hide.none": "— Aucun —",
-  "ATS.hide.mirror": "Mode table (copie miroir 180° sur l'écran TV)",
   "ATS.hide.groupToggle": "Tout cocher / décocher cette catégorie",
   "ATS.hide.reset": "Rétablir les valeurs par défaut"
 }

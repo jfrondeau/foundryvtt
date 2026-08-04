@@ -187,12 +187,33 @@ export function registerSettings() {
     onChange: () => FloatingBar.layoutAll(),
   });
 
+  // ── Réglages « miroir » de l'écran de table (visibles dans les réglages globaux du
+  //    module, regroupés ; portée MONDE, le MJ pilote toute la table) ───────────────
+
   // Mode table : duplique chaque barre en une copie pivotée à 180° au coin opposé, pour les
-  // joueurs assis en face. Réglage MONDE, édité dans le panneau de masquage ; il ne s'applique
-  // QU'À l'écran de table (joueur TV), cf. FloatingBar.tableMode.
+  // joueurs assis en face. Ne s'applique QU'À l'écran de table (joueur TV), cf. FloatingBar.
   game.settings.register(MODULE_ID, "tableMode", {
-    scope: "world", config: false, type: Boolean, default: false,
+    name: "ATS.settings.tableMode.name",
+    hint: "ATS.settings.tableMode.hint",
+    scope: "world", config: true, type: Boolean, default: false,
     onChange: () => FloatingBar.layoutAll(),
+  });
+
+  // Image partagée en miroir : « Afficher aux joueurs » présente l'image en plein écran sur
+  // l'écran de table, dupliquée à 180° côte à côte. Lu à chaque partage (bascule en direct).
+  game.settings.register(MODULE_ID, "mirrorSharedImage", {
+    name: "ATS.settings.mirrorSharedImage.name",
+    hint: "ATS.settings.mirrorSharedImage.hint",
+    scope: "world", config: true, type: Boolean, default: false,
+  });
+
+  // Durée d'affichage automatique de l'image partagée sur l'écran de table (secondes).
+  // 0 = reste affichée jusqu'à fermeture manuelle (clic sur l'écran de table) ou distante
+  // (le MJ ferme sa fenêtre d'image). Lu au montage du calque.
+  game.settings.register(MODULE_ID, "mirrorSharedImageDuration", {
+    name: "ATS.settings.mirrorSharedImageDuration.name",
+    hint: "ATS.settings.mirrorSharedImageDuration.hint",
+    scope: "world", config: true, type: Number, default: 10,
   });
 
   // Ancrage automatique des émanations de sort au token sélectionné (cf. EmanationAnchor).

@@ -34,6 +34,12 @@
   "ATS.settings.templateButtonSize.hint": "Size of the template bar buttons.",
   "ATS.settings.autoAnchorEmanation.name": "Anchor emanations to token",
   "ATS.settings.autoAnchorEmanation.hint": "When a spell with an « emanation » target is cast with template placement enabled, create an emanation Region centered on and attached to the selected token (it follows and rotates with it) instead of a template you drag into place by hand. The spell's « Place a Template » checkbox then appears unchecked: the anchoring replaces it. Anchor = the selected token (falling back to the caster's sole token).",
+  "ATS.settings.tableMode.name": "Table mode (180° mirrored bars)",
+  "ATS.settings.tableMode.hint": "On the table screen (the « TV » player designated in the hiding panel), duplicate each bar as a 180°-rotated copy in the opposite corner, for players seated across the table.",
+  "ATS.settings.mirrorSharedImage.name": "Mirror shared images",
+  "ATS.settings.mirrorSharedImage.hint": "On the table screen, « Show Players » displays the image full screen, shown twice side by side: the right pane upright and the left pane rotated 180°, so players on both long sides of the table can read it. The GM side is ignored. Click the image to dismiss it; the GM can also close it remotely by closing their own image window.",
+  "ATS.settings.mirrorSharedImageDuration.name": "Image display duration (seconds)",
+  "ATS.settings.mirrorSharedImageDuration.hint": "Time before the shared image automatically disappears from the table screen. 0 = stays until dismissed manually (click) or remotely (the GM closes their image window).",
   "ATS.settings.combatCurrentInline.name": "Current shown in the list",
   "ATS.settings.combatCurrentInline.hint": "The combatant on their turn grows IN PLACE within the list, with floating targets to its right. Disabled: legacy display — current portrait and targets grouped in a right-hand column.",
   "ATS.settings.showImages.name": "Show portraits",
@@ -287,7 +293,6 @@
   "ATS.hide.hint": "Check what you want to HIDE, per audience. GM = your screen; TV = the table screen (player designated below); Others = the other players. Applied live.",
   "ATS.hide.tvLabel": "Table screen (TV player)",
   "ATS.hide.none": "— None —",
-  "ATS.hide.mirror": "Table mode (180° mirror copy on the TV screen)",
   "ATS.hide.groupToggle": "Check / uncheck this whole category",
   "ATS.hide.reset": "Restore default values"
 }
