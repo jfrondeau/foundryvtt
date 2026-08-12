@@ -235,7 +235,7 @@ export function registerSettings() {
   game.settings.register(MODULE_ID, "templateButtonSize", {
     name: "ATS.settings.templateButtonSize.name",
     hint: "ATS.settings.templateButtonSize.hint",
-    scope: "client", config: false, type: Number, default: 40,
+    scope: "client", config: false, type: Number, default: 25,
     onChange: () => SpellTemplateBar.instance?.applyButtonSize(),
   });
 
@@ -347,7 +347,7 @@ export function registerSettings() {
   game.settings.register(MODULE_ID, "tokenButtonSize", {
     name: "ATS.settings.tokenButtonSize.name",
     hint: "ATS.settings.tokenButtonSize.hint",
-    scope: "client", config: false, type: Number, default: 42,
+    scope: "client", config: false, type: Number, default: 25,
     onChange: reRenderToken,
   });
 
@@ -438,7 +438,7 @@ export function registerSettings() {
   game.settings.register(MODULE_ID, "controlsButtonSize", {
     name: "ATS.settings.controlsButtonSize.name",
     hint: "ATS.settings.controlsButtonSize.hint",
-    scope: "client", config: false, type: Number, default: 40,
+    scope: "client", config: false, type: Number, default: 25,
     onChange: () => ControlBar.instance?.applyButtonSize(),
   });
 
@@ -461,7 +461,7 @@ export function registerSettings() {
   game.settings.register(MODULE_ID, "sceneButtonSize", {
     name: "ATS.settings.sceneButtonSize.name",
     hint: "ATS.settings.sceneButtonSize.hint",
-    scope: "client", config: false, type: Number, default: 28,
+    scope: "client", config: false, type: Number, default: 25,
     onChange: () => SceneBar.instance?.applyButtonSize(),
   });
 
