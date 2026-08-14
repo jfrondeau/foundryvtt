@@ -40,39 +40,84 @@ DD, PV, CA, portées, quantités de pièces, nombres de créatures : recopiés t
 
 ## 🎲 Aide-mémoire des enrichers (système dnd5e)
 
-### Jets de sauvegarde
+> Formes ci-dessous **relevées dans la source du système installé** (dnd5e 5.3.3). Les deux
+> syntaxes coexistent : **positionnelle** (`[[/check acrobatics 15]]`, historique) et
+> **nommée** (`[[/check skill=acr dc=15]]`, celle qu'emploie le contenu importé). **Préférer
+> la forme nommée** : c'est celle du contenu du monde, et elle lève toute ambiguïté.
+
+### ⚠️ Test ≠ sauvegarde — la confusion qui coûte le plus cher
+
+C'est l'erreur la plus fréquente, et elle est **silencieuse** : le lien s'affiche, se clique,
+et fait lancer le mauvais jet.
+
+| La source dit | Ce qu'il faut écrire |
+|---|---|
+| *DC 10 Dexterity (**Acrobatics**) **check*** | `[[/check skill=acr dc=10]]` |
+| *DC 10 Dexterity **saving throw*** | `[[/save ability=dex dc=10]]` |
+
+Un nom de **compétence** entre parenthèses ⇒ c'est un **test** (`/check`), jamais un `/save`.
+De même, forcer une serrure aux outils de voleur est un **test d'outil**, pas une sauvegarde.
+
+### Tests (`/check`)
 
 | Intention | Écriture |
 |---|---|
-| JS de Dextérité DD 18 | `[[/save dexterity 18]]` |
-| Idem, forme longue | `[[/save dc=18 dexterity]]` |
-| Au choix : Force **ou** Dextérité, DD 20 | `[[/save strength dexterity 20]]` |
+| Test d'Acrobaties DD 20 | `[[/check skill=acr dc=20]]` |
+| Test de Force (Acrobaties) | `[[/check ability=str skill=acr]]` |
+| Acrobaties **ou** Athlétisme, DD 15 | `[[/check skill=acr/ath dc=15]]` |
+| Test de caractéristique pur | `[[/check ability=dex dc=15]]` |
+| Test d'outil (outils de voleur) | `[[/check tool=thief dc=15]]` |
+| Escamotage avec les outils de voleur | `[[/check skill=slt tool=thief]]` |
+| Perception passive 15 | `[[/check skill=prc dc=15 passive]]` |
+
+**Clés de compétence** (celles du système — les écrire, ne pas les deviner) :
+
+| Clé | Compétence | Clé | Compétence | Clé | Compétence |
+|---|---|---|---|---|---|
+| `acr` | Acrobaties | `ani` | Dressage | `arc` | Arcanes |
+| `ath` | Athlétisme | `dec` | Tromperie | `his` | Histoire |
+| `ins` | Intuition | `inv` | Investigation | `itm` | Intimidation |
+| `med` | Médecine | `nat` | Nature | `per` | **Persuasion** |
+| `prc` | **Perception** | `prf` | Représentation | `rel` | Religion |
+| `slt` | Escamotage | `ste` | Discrétion | `sur` | Survie |
+
+⚠️ Piège : `per` = **Persuasion**, `prc` = **Perception**, `prf` = Représentation. Se tromper
+donne un jet valide mais faux.
+
+**Caractéristiques** : `str` `dex` `con` `int` `wis` `cha`.
+
+### Sauvegardes (`/save`)
+
+| Intention | Écriture |
+|---|---|
+| JS de Dextérité DD 20 | `[[/save ability=dex dc=20]]` |
+| Force **ou** Dextérité, DD 20 | `[[/save ability=str/dex dc=20]]` |
 | JS de concentration DD 10 | `[[/concentration 10]]` |
-
-### Tests de caractéristique et de compétence
-
-| Intention | Écriture |
-|---|---|
-| Test de compétence Nature DD 20 (carac par défaut) | `[[/check nature 20]]` |
-| Test d'Intelligence (Nature) DD 20 | `[[/check intelligence nature dc=20]]` |
-| Test de caractéristique pur (Dextérité DD 15) | `[[/check dexterity 15]]` |
-| Perception passive 15 | `[[/check perception 15 passive]]` |
-
-Les abréviations officielles fonctionnent (`str`, `dex`, `con`, `int`, `wis`, `cha`) mais **on écrit en toutes lettres** : c'est plus lisible pour le MJ qui relira son journal.
 
 ### Dégâts, soins, jets bruts
 
 | Intention | Écriture |
 |---|---|
-| 4d6 dégâts de froid | `[[/damage 4d6 cold]]` |
+| 2d6 dégâts de feu | `[[/damage 2d6 type=fire]]` |
+| Feu **ou** froid (au choix) | `[[/damage 2d6 type=fire/cold]]` |
+| Deux types cumulés | `[[/damage 1d6 fire & 1d6 cold]]` |
+| Avec la moyenne affichée | `[[/damage 2d6 type=bludgeoning average=true]]` |
 | Soins 2d4+2 | `[[/heal 2d4 + 2]]` |
 | Jet libre visible | `[[/r 1d100]]` |
 | Jet libre caché (MJ) | `[[/gmr 1d20]]` |
 
 ### États et règles
 
-`&Reference[prone]`, `&Reference[grappled]`, `&Reference[difficult terrain]`
-→ Foundry affiche la fiche de règle au survol. Toujours préférer `&Reference[…]` à un état écrit en texte plat.
+`&Reference[condition=unconscious]`, `&Reference[prone]`, `&Reference[skill=Acrobatics]`
+→ Foundry affiche la fiche de règle au survol. Toujours préférer `&Reference[…]` à un état
+écrit en texte plat.
+
+Types acceptés (`&Reference[<type>=<valeur>]`) : `rule`, `ability`, `skill`, `condition`,
+`damage`, `creatureType`, `areaOfEffect`, `spellComponent`, `spellSchool`. Sans clé, le
+système cherche la valeur dans tous les types (`&Reference[prone]` fonctionne).
+
+⚠️ `&Reference[skill=Acrobatics]` **n'est pas un jet** : c'est une fiche de règle. Il ne
+remplace pas `[[/check skill=acr dc=…]]`, il l'accompagne au mieux.
 
 > ⚠️ Les enrichers évoluent avec les versions du système dnd5e. `[[/save]]`, `[[/check]]`, `&Reference[]` et `@UUID[]` sont stables. Pour `[[/damage]]`, `[[/heal]]`, `[[/concentration]]` et `[[/attack]]`, si le MJ signale qu'un bloc ne s'affiche pas, **le dégrader en texte simple** plutôt que d'insister.
 
@@ -91,17 +136,22 @@ Foundry localise **automatiquement** l'affichage des enrichers selon la langue d
 
 Les PDF de modules n'ont aucun enricher. Motifs à reconnaître dans la source anglaise :
 
-| Source anglaise | Devient |
+| Source | Devient |
 |---|---|
-| `DC 15 Dexterity saving throw` | `[[/save dexterity 15]]` |
-| `DC 15 Dexterity or Constitution saving throw` | `[[/save dexterity constitution 15]]` |
-| `DC 14 Intelligence (Investigation) check` | `[[/check intelligence investigation dc=14]]` |
-| `DC 12 Perception check` | `[[/check perception 12]]` |
-| `passive Perception of 15 or higher` | `[[/check perception 15 passive]]` |
-| `takes 4d6 fire damage` | `subit [[/damage 4d6 fire]]` |
+| `DC 15 Dexterity saving throw` | `[[/save ability=dex dc=15]]` |
+| `DC 15 Dexterity or Constitution saving throw` | `[[/save ability=dex/con dc=15]]` |
+| `DC 14 Intelligence (Investigation) check` | `[[/check ability=int skill=inv dc=14]]` |
+| `DC 12 Perception check` | `[[/check skill=prc dc=12]]` |
+| `passive Perception of 15 or higher` | `[[/check skill=prc dc=15 passive]]` |
+| `DC 15 check with thieves' tools` | `[[/check tool=thief dc=15]]` |
+| `takes 4d6 fire damage` | `subit [[/damage 4d6 type=fire]]` |
 | `regains 2d4 + 2 hit points` | `récupère [[/heal 2d4 + 2]] points de vie` |
 | `is knocked prone` | `est &Reference[prone]` |
-| `DC 13 Constitution saving throw against being poisoned` | `[[/save constitution 13]] contre l'état &Reference[poisoned]` |
+| `DC 13 Constitution saving throw against being poisoned` | `[[/save ability=con dc=13]]` contre l'état `&Reference[condition=poisoned]` |
+
+Le texte **français** se convertit de la même façon : « un jet de Sagesse (Perception) de DD 20
+réussi » → `[[/check ability=wis skill=prc dc=20]]`, « un jet de Dextérité (Acrobaties) DD 10 »
+→ `[[/check skill=acr dc=10]]`.
 
 **Règle de prudence** : ne convertir que ce qui est **explicitement chiffré** dans la source. « The DM sets an appropriate DC » reste une phrase, pas un enricher.
 
@@ -183,12 +233,241 @@ Format d'une ligne : `| Sunken Shrine | Sanctuaire englouti | lieu — session 7
 
 ---
 
+## 🔗 Liens, ancres et UUID — la mécanique
+
+### Les formes d'UUID
+
+| Cible | Écriture |
+|---|---|
+| Acteur / objet du monde | `@UUID[Actor.wfQmyrDlIhIV5dyO]{grenouillard}` |
+| Page d'une entrée de journal | `@UUID[JournalEntry.<jid>.JournalEntryPage.<pid>]{annexe D}` |
+| **Section** d'une page (ancre de titre) | `@UUID[JournalEntry.<jid>.JournalEntryPage.<pid>#2g.-casernes-superieures]{zone 2G}` |
+| Section d'une page **du même journal** | `@UUID[.<pid>#<ancre>]{zone 2G}` |
+| Document de compendium | `@UUID[Compendium.<pack>.Actor.<id>]{…}` |
+
+La forme relative `.<pid>` n'est valable **que** depuis une page du même `JournalEntry`.
+Déplacer la page dans une autre entrée casse tous ses liens relatifs — dans ce cas, écrire
+la forme absolue.
+
+### Comment Foundry fabrique une ancre
+
+`slugifyHeading` : diacritiques réduits (`é`→`e`), minuscules, espaces et tirets fusionnés
+en `-`, apostrophes et guillemets **supprimés**, tronqué à 64 caractères. La ponctuation
+restante (`.`, `,`, `:`) est **conservée**.
+
+| Titre | Ancre |
+|---|---|
+| `2G. Casernes supérieures` | `#2g.-casernes-superieures` |
+| `2I, J, K. Salles vacantes` | `#2i,-j,-k.-salles-vacantes` |
+| `16. Talis's Hall` | `#16.-taliss-hall` |
+| `Chapitre 6 : Château Naerytar` | `#chapitre-6-:-chateau-naerytar` |
+
+Deux titres identiques dans une même page (« Trésor » répété) : le second reçoit `$1`, le
+troisième `$2`. **Lier un « Trésor » est donc fragile** — préférer lier la zone parente.
+
+### L'index du monde
+
+`world-index.jsonl` (racine du skill), une ligne par document :
+
+```json
+{"n":"Bullywug Warrior","u":"Actor.87eg8xlC6nuYBs86","k":"Actor","t":"npc"}
+{"n":"Ch. 6: Castle Naerytar","u":"JournalEntry.6ygYY5JhXmGbtVPO.JournalEntryPage.0000000000000006",
+ "k":"JournalEntryPage","a":[{"t":"2G. Casernes supérieures","s":"2g.-casernes-superieures"}],"jn":"Hoard of the Dragon Queen"}
+```
+
+Le chercher au `grep` ou via `--find` ; **ne pas le charger en entier** dans le contexte.
+
+**Le monde parle anglais.** Même dans une campagne menée en français, les statblocs importés
+gardent leur nom anglais (`Bullywug Warrior`, `Thieves' Tools`). Toujours chercher par le nom
+anglais, puis poser le libellé français dans `{…}`.
+
+---
+
+## 📦 Import d'un journal entier — fichier `.json`
+
+Pour plus d'une page, le copier-coller devient pénible. Un fichier au schéma `JournalEntry`
+s'importe d'un coup :
+
+```json
+{
+  "name": "Chapitre 6 — Château Naerytar",
+  "_id": "sS4HZZ7tD95qyHae",
+  "folder": null,
+  "pages": [
+    {
+      "name": "2A. Châtelet supérieur",
+      "_id": "QOgpfFqeVkpNmqxd",
+      "type": "text",
+      "title": { "show": true, "level": 1 },
+      "text": {
+        "format": 2,
+        "markdown": "## Sous-section\n\nLe markdown de la page, enrichers compris.",
+        "content": "<h1>Sous-section</h1>\n<p>Le markdown de la page, enrichers compris.</p>"
+      },
+      "sort": 100000,
+      "ownership": { "default": -1 }
+    }
+  ]
+}
+```
+
+### ⚠️ `text.markdown` et `text.content` sont DEUX champs
+
+C'est le piège qui coûte le plus cher, parce qu'il ne provoque aucune erreur : la page
+s'importe, le texte est là, et **tout le formatage a disparu**.
+
+| Champ | Rôle |
+|---|---|
+| `text.markdown` | la **source** markdown, ce qu'on édite |
+| `text.content` | le **HTML affiché** — c'est lui, et lui seul, que Foundry rend |
+| `text.format` | `2` = markdown, `1` = HTML |
+
+**Qui régénère `content`, et quand.** C'est toute la subtilité — les deux chemins ne se
+valent pas :
+
+| Chemin | `content` régénéré depuis `markdown` ? |
+|---|---|
+| Créer / modifier une **page** (édition dans Foundry, `JournalEntry.create`) | **oui** — `JournalEntryPage#_preCreate` / `#_preUpdate` |
+| Remplacer en bloc la collection `pages` d'un **journal** (« Importer des données ») | **non** — ces crochets ne se déclenchent pas |
+
+**Conséquence : écrire les DEUX champs.** Un fichier d'import qui ne porte que `markdown`
+produit des pages avec leur titre et **un corps vide** (constaté : `text.content` absent sur
+les 12 pages après import). Le `content` livré n'est qu'une valeur de départ — dès la
+première édition dans Foundry, `_preUpdate` le régénère à partir du markdown retouché. Il ne
+fige donc rien et ne bloque aucune retouche.
+
+L'erreur inverse — mettre le markdown *dans* `content` en laissant `markdown` vide — le fait
+rendre **comme du HTML**, où les sauts de ligne ne comptent pas. Symptômes : un seul pavé de
+texte, et un `\##` devant les titres quand on rouvre l'éditeur (il reconvertit ce faux HTML
+en markdown et échappe le `#`).
+
+Options showdown de Foundry, à reproduire à l'identique pour pré-rendre :
+`disableForced4SpacesIndentedSublists`, `noHeaderId`, `parseImgDimensions`, `strikethrough`,
+`tables`, `tablesHeaderId` — toutes à `true`.
+
+⚠️ **Piège de diagnostic.** Le HTML stocké après import porte `<hr>` là où showdown écrit
+`<hr />`. Ce n'est **pas** la preuve que le serveur a régénéré le contenu : c'est le
+nettoyage du champ `HTMLField`, qui s'applique aussi bien au HTML qu'on fournit soi-même. Les
+deux hypothèses prédisent le même résultat — pour trancher, regarder si `text.content` existe
+après un import qui ne fournit que `markdown`.
+
+**Conséquence pour le flux de travail** : une retouche faite dans Foundry vit dans
+`text.markdown` de la page, pas dans le fichier source. Régénérer et réimporter l'écrase. Ou
+bien on retouche la source `.md` et on réimporte, ou bien on retouche dans Foundry et on
+récupère le markdown depuis le monde avant la prochaine génération.
+
+Deux comportements du rendu qui **ne sont pas des bugs** :
+
+- `&Reference[…]` ressort en `&amp;Reference[…]` dans le HTML. C'est correct : Foundry
+  enrichit en parcourant les nœuds de texte du DOM, où l'entité est déjà décodée. Le contenu
+  natif importé stocke exactement la même chose.
+- Un enricher dans un en-tête de tableau (`| [[/r d12]] | …`) fait apparaître son texte dans
+  l'attribut `id` de la colonne (option `tablesHeaderId`). Sans effet à l'affichage.
+- `title.level` fixe le niveau du titre de page ; les titres **dans** le contenu commencent
+  donc un cran plus bas (`##`, `###`).
+- `ownership.default: -1` = hérité (invisible aux joueurs par défaut). Mettre `2` pour une
+  page que les joueurs doivent pouvoir lire.
+- `sort` fixe l'ordre des pages dans la barre latérale du journal.
+
+### Les deux voies d'import — elles ne sont PAS équivalentes
+
+| | Clic droit → « Importer des données » | Macro `import-macro.js` |
+|---|---|---|
+| Cible | une entrée **déjà créée**, écrasée | crée **ou** met à jour, en lot |
+| `_id` du journal | **celui de la destination** — l'`_id` du fichier est jeté | **celui du fichier** (`keepId: true`) |
+| Liens croisés pré-calculés | ❌ pointent à côté | ✅ tiennent |
+| Rejouable | non (il faut recréer une entrée) | oui (même fichier → même document mis à jour) |
+
+Le comportement de l'import manuel vient de `preserveOnImport: ["_id", "sort", "ownership",
+"folder"]` : ces champs de la **destination** sont conservés, le reste est remplacé. C'est
+très bien pour un journal isolé sans lien entrant — et inutilisable dès qu'on veut un réseau
+de journaux qui se citent.
+
+### Identifiants déterministes — la clé du multi-journaux
+
+`make-journal.mjs` ne tire pas d'identifiants au hasard : il les **dérive par hachage d'une
+clé stable** (`ch6-chateau-naerytar/2a-chatelet-superieur` → `QOgpfFqeVkpNmqxd`). Donc :
+
+- on peut écrire **aujourd'hui** un lien vers une page d'un journal qui sera créé **demain** ;
+- régénérer et réimporter **met à jour** au lieu de dupliquer ;
+- rien n'est à renuméroter quand on éclate un gros journal en plusieurs petits.
+
+Dans la source markdown, on écrit `@Page[…]`, résolu à la génération :
+
+| Écriture | Vise |
+|---|---|
+| `@Page[#2g-casernes-superieures]{zone 2G}` | une page du **même** journal |
+| `@Page[ch7-pavillon/16-hall-de-talis]{le hall de Talis}` | une page d'un **autre** journal (même pas encore créé) |
+
+⚠️ Deux pages de même titre dans un journal (« Trésor » répété) donnent la même clé : le
+générateur suffixe et prévient. Un titre répété rend le lien **instable** — renommer
+(« Trésor de 2E »), ou faire du trésor une sous-section `##` plutôt qu'une page.
+
+### Format de la source markdown
+
+```markdown
+---
+journal: Chapitre 6 — Château Naerytar
+id: ch6-chateau-naerytar
+---
+
+# Rez-de-chaussée                 ← un titre de niveau 1 = une PAGE
+
+## 1A. Châtelet                   ← rendu en <h1> (remontée d'un cran)
+
+Corps de la section.
+
+**Trésor**                        ← étiquette générique : en gras, pas un titre
+
+Contenu du trésor.
+
+# Deuxième étage
+
+…
+```
+
+**Niveaux de titre : ce qui est écrit ≠ ce qui est rendu.** Dans la source, `# ` est réservé
+au découpage en pages ; les titres du corps commencent donc à `##`. À la génération, ils sont
+**remontés d'un cran** (`##` → `#`, `###` → `##`) : le titre de la page est déjà affiché par
+Foundry (`title.show`), la première section du corps doit donc se lire comme un titre de
+premier niveau. Mettre `promote: 0` dans l'en-tête pour conserver les niveaux écrits.
+
+**Les étiquettes génériques ne sont pas des titres.** « Trésor », répété neuf fois dans un
+chapitre, encombre la table des matières de la page et ne peut servir de cible de lien (même
+texte partout). On les rend en **gras** sur leur propre ligne. `page-to-markdown.mjs` le fait
+avec `--inline-headings "Trésor"` (liste séparée par des virgules, « Trésor » par défaut).
+Attention à ne pas y verser les vraies sous-sections : « Culte du Dragon », « Hommes-lézards »
+ou « Jour 1 » sont du contenu structurant, pas des étiquettes.
+
+```bash
+node scripts/make-journal.mjs source.md --manifest   # UUID de chaque page, sans rien écrire
+node scripts/make-journal.mjs source.md --out <dossier Data/journaux-fr>
+```
+
+### Découper : un journal par scène / niveau
+
+Le découpage utile à la table suit les **scènes**, pas les chapitres : le MJ ouvre le journal
+du lieu où sont les joueurs.
+
+| Niveau | Objet Foundry | Exemple |
+|---|---|---|
+| Chapitre | un journal « sommaire » qui lie les autres | `ch6-sommaire` |
+| Scène / niveau | **un journal** | `naerytar-etage-2` |
+| Zone | **une page** | `2A. Châtelet supérieur` |
+
+Convention de clé : `<lieu>-<niveau>` en minuscules sans accent. La clé est le contrat — la
+changer change tous les identifiants, donc tous les liens. **Une clé se fige, elle ne se
+renomme pas.** Le libellé affiché (`journal:`), lui, se change librement.
+
+---
+
 ## 🧱 Mise en forme markdown pour Foundry
 
 | Élément | Écriture | Rendu Foundry |
 |---|---|---|
-| Titre de page / section | `## Titre` | `<h2>` |
-| Sous-section | `### Titre` | `<h3>` |
+| Section principale d'une page | `## Titre` | `<h1>` (remontée d'un cran, cf. plus haut) |
+| Sous-section | `### Titre` | `<h2>` |
+| Étiquette générique répétée | `**Trésor**` | `<strong>` — hors table des matières |
 | Texte à lire à voix haute | `> texte` | citation encadrée — la convention pour le *boxed text* |
 | Emphase de nom d'élément | `**Le Sanctuaire englouti.**` en tête de paragraphe | conserve le style « manuel » du module |
 | Séparateur de scène | `---` | `<hr>` |

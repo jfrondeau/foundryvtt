@@ -10,3 +10,7 @@ examples/
 
 # Worktrees Git (branches de développement isolées)
 worktrees/
+
+# Index UUID du monde Foundry : dérivé de la base d'une machine, régénérable par
+# `world-index.mjs --build`, périmé dès que le monde change.
+.claude/skills/journal-translate-importer/world-index.jsonl
