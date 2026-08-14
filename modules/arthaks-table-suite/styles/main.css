@@ -1196,10 +1196,42 @@ body.ahh-chat-menu-hidden #chat-message {
   background: rgba(0, 0, 0, 0.06);
 }
 
+/* Note de section, sur toute la largeur de la grille (ex. « une barre masque son natif »). */
+.ahh-hide-config .ahh-hide-note {
+  grid-column: 1 / -1;
+  padding: 0.25rem 0.5rem 0.4rem;
+  font-size: 0.8em;
+  font-style: italic;
+  opacity: 0.75;
+  background: rgba(0, 0, 0, 0.06);
+}
+
+/* Intertitre à l'intérieur d'une section (ex. « Onglets » dans la barre latérale). */
+.ahh-hide-config .ahh-hide-sublegend {
+  grid-column: 1 / -1;
+  padding: 0.35rem 0.5rem 0.15rem 1rem;
+  font-size: 0.85em;
+  font-variant: small-caps;
+  opacity: 0.7;
+}
+
 .ahh-hide-config .ahh-hide-label {
   display: flex;
   align-items: center;
+  gap: 0.4rem;
   padding: 0.2rem 0.5rem 0.2rem 1rem;
+}
+
+/* Ligne de sous-liste (chat, onglets) : décalée sous son élément parent. */
+.ahh-hide-config .ahh-hide-label.ahh-hide-sub {
+  padding-left: 1.75rem;
+}
+
+/* Mention « remplace « X » » sur la ligne d'une barre de la suite. */
+.ahh-hide-config .ahh-hide-replaces {
+  font-size: 0.8em;
+  font-style: italic;
+  opacity: 0.65;
 }
 
 .ahh-hide-config .ahh-hide-check {
@@ -1207,6 +1239,12 @@ body.ahh-chat-menu-hidden #chat-message {
   align-items: center;
   justify-content: center;
   padding: 0.2rem 0;
+}
+
+/* Case verrouillée : natif masqué d'office par la barre qui le remplace. */
+.ahh-hide-config .ahh-hide-check.ahh-hide-forced {
+  cursor: help;
+  opacity: 0.4;
 }
 
 .ahh-hide-config .ahh-hide-check input[type="checkbox"],

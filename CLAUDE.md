@@ -10,7 +10,7 @@ Communiquer en **français**. Les commentaires (doc JSDoc en tête de chaque fic
 
 ## Commandes
 
-- **Déployer** : `pwsh ./deploy.ps1` (déploie tous les modules du repo — la liste `$Modules` est codée en dur dans le script, **aucun argument de module**). Ajouter **`-r`** / **`-Remote`** pour viser le serveur réseau. Cible **LOCALE par défaut** — l'install Foundry de cette machine, `%LOCALAPPDATA%\FoundryVTT\Data\modules` ; le serveur est `\\192.168.68.59\foundryuserdata\Data\modules` (robocopy en miroir). Puis **F5 dans Foundry** pour recharger.
+- **Déployer** : `pwsh ./deploy.ps1` (déploie tous les modules du repo — la liste `$Modules` est codée en dur dans le script, **aucun argument de module**). Ajouter **`-r`** / **`-Remote`** pour viser le serveur réseau. Cible **LOCALE par défaut** — l'install Foundry de cette machine, `%LOCALAPPDATA%\FoundryVTT\Data\modules` ; le serveur est `\\192.168.68.59\foundryuserdata\Data\modules` (robocopy en miroir). **Toujours déployer les deux cibles** : `pwsh ./deploy.ps1` puis `pwsh ./deploy.ps1 -Remote`. Puis **F5 dans Foundry** pour recharger.
 - **Pas de build, pas de lint, pas de tests** : ES modules purs chargés directement par Foundry. Aucune étape de compilation.
 - **Foundry n'est pas lançable depuis cet environnement.** On ne peut pas vérifier l'UI en direct ici. Ne pas enchaîner de refontes non testées : instrumenter avec des logs (`makeNotify`), avancer par petits pas, ou valider en simulation. Voir la note mémoire « Vérifier l'UI, pas itérer à l'aveugle ».
 
@@ -55,9 +55,11 @@ Enregistrés dans `settings.js` (`registerKeybindings`). Liés par défaut, **r�
 
 ### Masquage de l'interface (HideHud)
 
-`scripts/features/hide-hud.js` — **matrice de masquage par audience** (réglage `hideMatrix`, **scope monde**). Le MJ configure ce qui est masqué pour trois audiences : `gm` (son écran), `tv` (l'écran de table partagé — un joueur désigné par le réglage `tvUser`), `others` (les autres joueurs). Chaque client résout **son** audience (`currentAudienceKey()`) et applique la colonne correspondante. Trois sections masquables (registre `HIDEABLE`) : **Interface** (HUD, via feuille de style injectée `#ahh-audience-hide`), **Onglets** de la sidebar (même mécanisme CSS), **Barres** de la suite (bascule `display:none` + relayout, via `reconcileBars`).
+`scripts/features/hide-hud.js` — **matrice de visibilité par audience** (réglage `hideMatrix`, **scope monde**). Le MJ configure ce que voient trois audiences : `gm` (son écran), `tv` (l'écran de table partagé — un joueur désigné par le réglage `tvUser`), `others` (les autres joueurs). Chaque client résout **son** audience (`currentAudienceKey()`) et applique la colonne correspondante. Trois sections (registre `HIDEABLE`, dans cet ordre) : **Barres** de la suite (bascule `display:none` + relayout, via `reconcileBars`), **Interface** (HUD, via feuille de style injectée `#ahh-audience-hide`), **Barre latérale et chat** (sidebar entière, saisie / barre d'édition du chat, onglets — même mécanisme CSS).
 
-Il n'y a **plus de réglage « Activer » par barre** : une barre tourne sur un client dès que sa colonne d'audience ne la masque pas.
+⚠️ **Stockage en « masquer », panneau en « afficher ».** `hideMatrix` mémorise ce qui est **masqué** (clé présente ⇒ masqué) ; le panneau `HideConfig` présente l'**inverse** (case cochée = élément affiché), l'inversion étant purement locale au rendu. L'API `HideHud` (`setCell`, `setGroup`, `columnFor`) reste en sémantique « masquer ».
+
+Il n'y a **plus de réglage « Activer » par barre** : une barre tourne sur un client dès que sa colonne d'audience ne la masque pas. Une barre qui déclare `replacesNativeSelector` masque son natif d'office tant qu'elle tourne : la table `NATIVE_REPLACEMENTS` (barKey → clé de l'élément natif) relie les deux lignes du panneau, la ligne native étant alors **verrouillée** avec une explication.
 
 ⚠️ Foundry v14 : `chat-scroll` / `chat-form` sont des **classes**, pas des id.
 

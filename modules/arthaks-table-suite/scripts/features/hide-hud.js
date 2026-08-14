@@ -1,20 +1,26 @@
 /**
- * Masquage de l'interface — MATRICE par AUDIENCE.
+ * Visibilité de l'interface — MATRICE par AUDIENCE.
  *
- * Le MJ configure, depuis son écran, ce qui est masqué pour trois audiences :
+ * Le MJ configure, depuis son écran, ce que voient trois audiences :
  *   • MJ            : son propre écran ;
  *   • TV            : l'écran de table partagé (un joueur désigné, réglage « tvUser ») ;
  *   • Autres joueurs: tous les autres clients connectés.
  *
- * Chaque audience possède sa colonne de cases « masquer », réparties en trois sections :
- *   1. Interface — éléments du HUD Foundry (navigation, contrôles, logo, hotbar…), masqués
+ * Le panneau présente trois sections, dans l'ordre de lecture utile :
+ *   1. Barres    — barres flottantes de la suite, (dé)marrées selon la matrice. Certaines
+ *      REMPLACENT un élément natif (cf. NATIVE_REPLACEMENTS) : tant qu'elles tournent, ce
+ *      natif est masqué automatiquement, sa ligne est donc verrouillée dans le panneau ;
+ *   2. Interface — éléments du HUD Foundry (navigation, contrôles, logo, hotbar…), masqués
  *      en injectant une feuille de style « #ahh-audience-hide » à partir de sélecteurs CSS ;
- *   2. Onglets   — onglets de la sidebar, un par entrée (même mécanisme) ;
- *   3. Barres    — barres flottantes de la suite (gabarits, combat, token), masquées en
- *      basculant `display:none` sur l'élément racine de l'instance (relayout des autres).
+ *   3. Barre latérale — la sidebar entière, la saisie / barre d'édition du chat et les
+ *      onglets (tout le bloc de droite, même mécanisme de feuille de style).
  *
- * Le stockage (réglage « hideMatrix », scope MONDE) est donc partagé : le MJ écrit, chaque
- * client résout SON audience (`currentAudienceKey`) et applique la colonne correspondante.
+ * ⚠️ Convention de STOCKAGE : le réglage « hideMatrix » (scope MONDE) mémorise ce qui est
+ * MASQUÉ (`col[key] === true` ⇒ masqué, clé absente ⇒ visible). Le PANNEAU, lui, présente
+ * l'inverse — on coche ce que l'audience doit VOIR, plus intuitif à la lecture. L'inversion
+ * se fait au seul niveau de l'affichage (HideConfig) ; l'API HideHud reste en « masquer ».
+ *
+ * Chaque client résout SON audience (`currentAudienceKey`) et applique sa colonne.
  * NB : chat-scroll / chat-form sont des CLASSES (pas des id) en Foundry v14.
  */
 
@@ -55,38 +61,80 @@ const SIDEBAR_TABS = [
 ];
 
 /**
- * Registre déclaratif des éléments masquables, groupés pour le panneau de configuration.
- * Chaque item porte une `key` stable et SOIT un `selector` CSS (Interface / Onglets, masqués
- * par feuille de style), SOIT un `bar` (barKey d'une barre de la suite, masquée par display).
- * @type {{ group: string, items: { key: string, label: string, selector?: string, bar?: string }[] }[]}
+ * Barres de la suite qui REMPLACENT un élément d'interface natif : `barKey` → clé de
+ * l'élément natif correspondant dans HIDEABLE. Le masquage effectif est piloté par la
+ * statique `replacesNativeSelector` de la barre (cf. applyNativeReplacements) ; cette table
+ * ne sert qu'à relier les deux lignes du panneau (libellé « remplace… » côté barre, ligne
+ * verrouillée côté natif).
+ * @type {Record<string, string>}
+ */
+export const NATIVE_REPLACEMENTS = { scene: "navigation", controls: "sceneControls" };
+
+/** Table inverse : clé d'un élément natif → barKey de la barre qui le remplace. */
+const REPLACED_BY = Object.fromEntries(
+  Object.entries(NATIVE_REPLACEMENTS).map(([barKey, itemKey]) => [itemKey, barKey]),
+);
+
+/**
+ * Registre déclaratif des éléments dont la visibilité est réglable, groupés pour le panneau.
+ * Chaque item porte une `key` stable et SOIT un `selector` CSS (Interface / Barre latérale,
+ * masqués par feuille de style), SOIT un `bar` (barKey d'une barre de la suite, masquée en
+ * détruisant son instance). Un item `{ header }` n'est pas réglable : c'est un simple
+ * intertitre de section. `sub: true` décale la ligne (sous-liste). `replaces` (barres) porte
+ * le libellé du natif remplacé.
+ *
+ * Ordre voulu : les barres de la suite D'ABORD (c'est par elles qu'on commence à composer
+ * l'écran, et elles conditionnent les lignes natives verrouillées plus bas), puis le HUD,
+ * puis tout le bloc barre latérale / chat / onglets regroupé (tout est lié).
+ * @type {{ group: string, note?: string, items: { key?: string, header?: string, label?: string, selector?: string, bar?: string, sub?: boolean, replaces?: string }[] }[]}
  */
 export const HIDEABLE = [
   {
+    group: "ATS.hide.group.bars",
+    note: "ATS.hide.group.bars.note",
+    items: BARS.map((b) => ({
+      key: `bar-${b.barKey}`,
+      label: b.label,
+      bar: b.barKey,
+      // Renseigné seulement si la barre déclare vraiment remplacer un natif.
+      replaces: b.cls.replacesNativeSelector ? NATIVE_REPLACEMENTS[b.barKey] : undefined,
+    })),
+  },
+  {
     group: "ATS.hide.group.interface",
     items: [
-      { key: "sidebar",       label: "ATS.hide.item.sidebar",       selector: "#ui-right, #sidebar" },
       { key: "navigation",    label: "ATS.hide.item.navigation",    selector: "#navigation" },
       { key: "sceneControls", label: "ATS.hide.item.sceneControls", selector: "#controls, #scene-controls" },
       { key: "logo",          label: "ATS.hide.item.logo",          selector: "#logo" },
       { key: "players",       label: "ATS.hide.item.players",       selector: "#players, #players-active" },
       { key: "hotbar",        label: "ATS.hide.item.hotbar",        selector: "#hotbar" },
-      { key: "chatInput",     label: "ATS.hide.item.chatInput",     selector: ".chat-form, #chat-message, #chat-controls" },
-      { key: "chatMenu",      label: "ATS.hide.item.chatMenu",      selector: "#chat-message > .menu-container" },
     ],
   },
   {
-    group: "ATS.hide.group.tabs",
-    items: SIDEBAR_TABS.map(({ tab, label }) => ({
-      key: `tab-${tab}`,
-      label,
-      selector: `#sidebar-tabs menu > li:has(button[data-tab="${tab}"])`,
-    })),
-  },
-  {
-    group: "ATS.hide.group.bars",
-    items: BARS.map((b) => ({ key: `bar-${b.barKey}`, label: b.label, bar: b.barKey })),
+    group: "ATS.hide.group.sidebar",
+    items: [
+      { key: "sidebar",   label: "ATS.hide.item.sidebar",   selector: "#ui-right, #sidebar" },
+      { key: "chatInput", label: "ATS.hide.item.chatInput", selector: ".chat-form, #chat-message, #chat-controls", sub: true },
+      { key: "chatMenu",  label: "ATS.hide.item.chatMenu",  selector: "#chat-message > .menu-container", sub: true },
+      { header: "ATS.hide.group.tabs" },
+      ...SIDEBAR_TABS.map(({ tab, label }) => ({
+        key: `tab-${tab}`,
+        label,
+        selector: `#sidebar-tabs menu > li:has(button[data-tab="${tab}"])`,
+        sub: true,
+      })),
+    ],
   },
 ];
+
+/**
+ * Clé d'un élément → sa clé i18n de libellé (barres comprises, sous « bar-<barKey> »).
+ * Sert à nommer un élément depuis une autre ligne du panneau (« remplace … »).
+ * @type {Map<string, string>}
+ */
+const ITEM_LABELS = new Map(
+  HIDEABLE.flatMap((g) => g.items).filter((i) => i.key).map((i) => [i.key, i.label]),
+);
 
 /**
  * Clés d'onglets, pour composer les valeurs par défaut sans se répéter.
@@ -132,9 +180,21 @@ export class HideHud {
     return m && typeof m === "object" ? m : {};
   }
 
-  /** Colonne (map { key: true }) d'une audience donnée. */
+  /** Colonne (map { key: true }) d'une audience donnée. Une clé présente = élément MASQUÉ. */
   static columnFor(audienceKey) {
     return this.matrix()[audienceKey] ?? {};
+  }
+
+  /**
+   * La barre `barKey` tourne-t-elle pour cette audience ? Déduit de la matrice (et non de
+   * `cls.instance`, qui ne renseigne que sur CE client) : le MJ peut ainsi savoir, depuis son
+   * écran, qu'une barre remplace le natif sur l'écran de table.
+   * @param {string} audienceKey - « gm » | « tv » | « others ».
+   * @param {string} barKey - Identifiant court de la barre (cf. registry.js).
+   * @returns {boolean}
+   */
+  static barVisibleFor(audienceKey, barKey) {
+    return !this.columnFor(audienceKey)[`bar-${barKey}`];
   }
 
   /** Applique le masquage complet (interface + onglets + barres) pour l'audience de ce client. */
@@ -246,9 +306,17 @@ export class HideHud {
 }
 
 /**
- * Panneau de configuration du masquage : sélecteur du joueur « TV » puis matrice
- * audience × élément (case = « masquer »), groupée en sections avec un toggle « tout
- * cocher / décocher » par catégorie et par colonne, et un bouton « Rétablir les défauts ».
+ * Panneau de visibilité : sélecteur du joueur « TV » puis matrice audience × élément,
+ * groupée en sections avec un toggle « tout cocher / décocher » par catégorie et par
+ * colonne, et un bouton « Rétablir les défauts ».
+ *
+ * ⚠️ Une case cochée = élément AFFICHÉ (l'inverse du stockage, cf. l'en-tête du fichier) :
+ * on décrit ce que chaque audience voit. L'inversion est entièrement locale à cette classe.
+ *
+ * Une ligne d'élément natif remplacé par une barre de la suite (navigation de scène,
+ * contrôles) est VERROUILLÉE tant que cette barre est affichée pour l'audience : le natif
+ * est alors masqué d'office (applyNativeReplacements), cocher la case n'y changerait rien.
+ *
  * Les changements sont persistés et appliqués en direct. Rendu en DOM brut, sans template
  * Handlebars, pour rester cohérent avec le reste de la suite.
  */
@@ -302,9 +370,16 @@ export class HideConfig extends foundry.applications.api.ApplicationV2 {
       grid.appendChild(this._cell("ahh-hide-legend", t(group.group)));
       for (const a of AUDIENCES) grid.appendChild(this._buildGroupToggle(a, group));
 
-      // Une ligne par élément masquable.
+      // Note de section, sur toute la largeur (ex. « une barre masque son natif »).
+      if (group.note) grid.appendChild(this._cell("ahh-hide-note", t(group.note)));
+
+      // Une ligne par élément réglable ; les entrées `header` sont de simples intertitres.
       for (const item of group.items) {
-        grid.appendChild(this._cell("ahh-hide-label", t(item.label)));
+        if (item.header) {
+          grid.appendChild(this._cell("ahh-hide-sublegend", t(item.header)));
+          continue;
+        }
+        grid.appendChild(this._buildLabel(item));
         for (const a of AUDIENCES) grid.appendChild(this._buildCellToggle(a, item));
       }
     }
@@ -354,8 +429,47 @@ export class HideConfig extends foundry.applications.api.ApplicationV2 {
   }
 
   /**
-   * Toggle « tout cocher / décocher » d'une catégorie pour une audience. Coché si tous les
-   * éléments le sont, indéterminé si seulement certains.
+   * Libellé d'une ligne d'élément, avec pour une barre la mention du natif qu'elle remplace.
+   * @param {object} item - Entrée de HIDEABLE.
+   * @returns {HTMLElement}
+   */
+  _buildLabel(item) {
+    const c = this._cell(`ahh-hide-label${item.sub ? " ahh-hide-sub" : ""}`);
+    const name = document.createElement("span");
+    name.textContent = t(item.label);
+    c.appendChild(name);
+
+    if (item.replaces) {
+      const note = document.createElement("span");
+      note.className = "ahh-hide-replaces";
+      note.textContent = t("ATS.hide.replaces", { native: t(ITEM_LABELS.get(item.replaces)) });
+      c.appendChild(note);
+    }
+    return c;
+  }
+
+  /**
+   * Si cet élément natif est remplacé par une barre AFFICHÉE pour cette audience, renvoie la
+   * clé i18n du libellé de cette barre — sa ligne est alors verrouillée (masqué d'office).
+   * @returns {string|null}
+   */
+  _forcedBy(audienceKey, item) {
+    const barKey = REPLACED_BY[item.key];
+    if (!barKey || !HideHud.barVisibleFor(audienceKey, barKey)) return null;
+    return ITEM_LABELS.get(`bar-${barKey}`);
+  }
+
+  /**
+   * Éléments d'une catégorie réellement réglables pour cette audience : hors intertitres et
+   * hors lignes verrouillées par une barre de remplacement.
+   */
+  _editableItems(audienceKey, group) {
+    return group.items.filter((it) => it.key && !this._forcedBy(audienceKey, it));
+  }
+
+  /**
+   * Toggle « tout afficher / masquer » d'une catégorie pour une audience. Coché si TOUS les
+   * éléments réglables sont affichés, indéterminé si seulement certains.
    */
   _buildGroupToggle(audience, group) {
     const c = this._cell("ahh-hide-legend-toggle");
@@ -363,28 +477,42 @@ export class HideConfig extends foundry.applications.api.ApplicationV2 {
     cb.type = "checkbox";
     cb.title = t("ATS.hide.groupToggle");
 
+    const items = this._editableItems(audience.key, group);
     const col = HideHud.columnFor(audience.key);
-    const checked = group.items.filter((it) => col[it.key]).length;
-    cb.checked = checked === group.items.length;
-    cb.indeterminate = checked > 0 && checked < group.items.length;
+    const shown = items.filter((it) => !col[it.key]).length;
+    cb.checked = items.length > 0 && shown === items.length;
+    cb.indeterminate = shown > 0 && shown < items.length;
 
     cb.addEventListener("change", async () => {
-      await HideHud.setGroup(audience.key, group.items, cb.checked);
+      // Case cochée = tout AFFICHER, donc on masque l'inverse (stockage en « masquer »).
+      await HideHud.setGroup(audience.key, items, !cb.checked);
       this.render(); // resynchronise cases et états indéterminés.
     });
     c.appendChild(cb);
     return c;
   }
 
-  /** Case d'une cellule (audience × élément). */
+  /** Case d'une cellule (audience × élément) : cochée = élément AFFICHÉ pour cette audience. */
   _buildCellToggle(audience, item) {
     const c = this._cell("ahh-hide-check");
     const cb = document.createElement("input");
     cb.type = "checkbox";
-    cb.checked = !!HideHud.columnFor(audience.key)[item.key];
+
+    // Natif remplacé par une barre affichée : masqué d'office, la case n'a plus de prise.
+    const forcedBy = this._forcedBy(audience.key, item);
+    if (forcedBy) {
+      cb.checked = false;
+      cb.disabled = true;
+      c.classList.add("ahh-hide-forced");
+      c.title = t("ATS.hide.replacedBy", { bar: t(forcedBy) });
+      c.appendChild(cb);
+      return c;
+    }
+
+    cb.checked = !HideHud.columnFor(audience.key)[item.key];
     cb.addEventListener("change", async () => {
-      await HideHud.setCell(audience.key, item.key, cb.checked);
-      this.render(); // resynchronise les toggles « tout cocher » (états coché / indéterminé).
+      await HideHud.setCell(audience.key, item.key, !cb.checked);
+      this.render(); // resynchronise les toggles « tout cocher » et les lignes verrouillées.
     });
     c.appendChild(cb);
     return c;
